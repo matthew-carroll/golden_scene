@@ -101,7 +101,7 @@ def discover_versions() -> dict[str, str]:
 
 
 def _parse_semver(raw: str) -> str | None:
-    candidate = raw[1:] if raw.startswith("v") else raw
+    candidate = raw.removeprefix("v")
     if not SEMVER_RE.match(candidate):
         return None
     return candidate
