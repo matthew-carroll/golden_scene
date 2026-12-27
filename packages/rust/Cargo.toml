@@ -1,0 +1,14 @@
+[package]
+name = "golden-scene"
+version = "0.0.1"
+edition = "2021"
+rust-version = "1.75"
+description = "Cross-platform golden test scene renderer for Rust, built on the OpenGolden protocol."
+license = "MIT OR Apache-2.0"
+homepage = "https://github.com/matthew-carroll/golden_scene"
+repository = "https://github.com/matthew-carroll/golden_scene"
+readme = "README.md"
+keywords = ["golden-scene", "opengolden", "golden", "snapshot", "testing"]
+categories = ["development-tools::testing", "multimedia::images"]
+
+[dependencies]

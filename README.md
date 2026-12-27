@@ -45,17 +45,20 @@ Every GoldenScene package builds around the same four scene types:
 
 Each ecosystem is built as pure-native packages (no shared native binaries or FFI to ship), starting with the UI platforms where teams feel golden-test pain daily:
 
-| Ecosystem | Packages | Works With | Status | Guide |
+| Ecosystem | Primary Package | Works With | Registry | Guide |
 | --- | --- | --- | --- | --- |
-| **Flutter / Dart** | `golden_scene` | Flutter widget tests | Blueprint | [Flutter](packages/flutter/README.md) |
-| **Swift** *(iOS / macOS)* | `GoldenScene`, `GoldenSceneUI`, `GoldenSceneSnapshotTesting` | SwiftUI, UIKit, AppKit, `#Preview` | Blueprint | [Swift](packages/swift/README.md) |
-| **TypeScript** *(Web)* | `@golden-scene/core`, `@golden-scene/playwright`, `@golden-scene/vitest` | Playwright, Vitest Browser Mode (any web framework) | Blueprint | [TypeScript](packages/typescript/README.md) |
-| **Kotlin** *(Android / CMP)* | `golden-scene-core`, `golden-scene-compose`, adapters | Paparazzi, Roborazzi, Compose Desktop (Skiko) | Blueprint | [Kotlin](packages/kotlin/README.md) |
-| **Python, .NET, Rust** | `pytest-golden-scene`, `GoldenScene.Verify`, `golden-scene` | Pillow/Playwright/Matplotlib, Verify/Avalonia, raw RGBA | Planned | [Architecture](ARCHITECTURE.md) |
+| **Flutter / Dart** | `golden_scene` | Flutter widget tests | pub.dev | [Flutter](packages/flutter/README.md) |
+| **Swift** *(iOS / macOS)* | `GoldenScene` | SwiftUI, UIKit, AppKit, `#Preview` | SwiftPM | [Swift](packages/swift/README.md) |
+| **TypeScript** *(Web)* | `golden-scene` | Playwright, Vitest Browser Mode (any web framework) | npm | [TypeScript](packages/typescript/README.md) |
+| **Kotlin** *(Android / CMP)* | `org.opengolden:golden-scene` | Paparazzi, Roborazzi, Compose Desktop (Skiko) | Maven Central | [Kotlin](packages/kotlin/README.md) |
+| **Python** | `golden-scene` | Pillow, Playwright Python, Matplotlib | PyPI | [Python](packages/python/README.md) |
+| **.NET / C#** | `GoldenScene` | ImageSharp, Verify, Avalonia | NuGet | [.NET](packages/dotnet/README.md) |
+| **Rust** | `golden-scene` | Raw RGBA / `image::DynamicImage` | crates.io | [Rust](packages/rust/README.md) |
 
 ## Further Reading
 
 - **[Architecture](ARCHITECTURE.md)** covers cross-platform API parity, the core-and-adapter design, ecosystem strategy, and package naming.
+- **[Releasing](RELEASING.md)** explains independent per-package versioning, tag conventions (including SwiftPM companion tags), and publishing.
 - **[Conformance Fixtures](conformance/README.md)** outlines the shared binary test fixtures used to keep native implementations in sync.
 
 ## License

@@ -1,0 +1,27 @@
+name: golden_scene
+description: >-
+  Cross-platform golden test scene renderer for Flutter, built on the
+  OpenGolden protocol for multi-screenshot golden scenes and failure triage.
+version: 0.0.1
+homepage: https://github.com/matthew-carroll/golden_scene
+repository: https://github.com/matthew-carroll/golden_scene/tree/main/packages/flutter
+issue_tracker: https://github.com/matthew-carroll/golden_scene/issues
+topics:
+  - golden
+  - testing
+  - flutter
+  - opengolden
+  - snapshot
+
+environment:
+  sdk: ">=3.5.0 <4.0.0"
+  flutter: ">=3.24.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0

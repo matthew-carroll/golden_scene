@@ -5,11 +5,11 @@
 
   <p>
     <a href="ARCHITECTURE.md">TypeScript Architecture</a> ·
-    <a href="../../ARCHITECTURE.md">Core Architecture</a>
+    <a href="https://github.com/matthew-carroll/golden_scene/blob/main/ARCHITECTURE.md">Core Architecture</a>
   </p>
 </div>
 
-> **Status:** Architecture blueprint (Priority #2 in Tier 1). No `package.json` manifests or source files have been generated yet.
+> **Status:** Early placeholder release (`0.0.1`) reserving the `golden-scene` package on npm.
 
 ## Why GoldenScene for TypeScript?
 
@@ -24,13 +24,13 @@ Built-in `toHaveScreenshot()` and `toMatchScreenshot()` still work one PNG at a 
 - **Single-file 2×2 failure scenes** replacing fragmented `-expected`/`-actual`/`-diff` folders.
 - **Embedded OpenGolden metadata** tracking `hostOs`, browser engine, viewport, device pixel ratio, `colorScheme`, and `locale`.
 
-## Planned npm Packages
+## npm Packages
 
 | Package | Responsibility |
 | --- | --- |
-| `@golden-scene/core` | Pure-TypeScript scene compositing, layouts, pixel & severity diffing, 2×2 `FailureScene`, extraction CLI/API, and `open-golden` metadata I/O. |
-| `@golden-scene/playwright` | Playwright Test fixtures, `Gallery` / `Timeline` scene builders, and `expect(scene).toMatchGoldenScene(...)` matcher. |
-| `@golden-scene/vitest` | Vitest Browser Mode integration reusing Playwright capture primitives and Vitest snapshot update flags (`-u`). |
+| `golden-scene` | Primary package (currently `0.0.1` placeholder): pure-TypeScript scene compositing, layouts, pixel & severity diffing, 2×2 `FailureScene`, extraction CLI/API, and `open-golden` metadata I/O. |
+| `@golden-scene/playwright` *(planned)* | Playwright Test fixtures, `Gallery` / `Timeline` scene builders, and `expect(scene).toMatchGoldenScene(...)` matcher. |
+| `@golden-scene/vitest` *(planned)* | Vitest Browser Mode integration reusing Playwright capture primitives and Vitest snapshot update flags (`-u`). |
 
 ## Conceptual API Preview
 

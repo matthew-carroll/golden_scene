@@ -1,0 +1,54 @@
+{
+  "name": "golden-scene",
+  "version": "0.0.1",
+  "description": "Cross-platform golden test scene renderer for TypeScript and web runners, built on the OpenGolden protocol.",
+  "type": "module",
+  "license": "MIT OR Apache-2.0",
+  "sideEffects": false,
+  "homepage": "https://github.com/matthew-carroll/golden_scene",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/matthew-carroll/golden_scene.git",
+    "directory": "packages/typescript"
+  },
+  "bugs": {
+    "url": "https://github.com/matthew-carroll/golden_scene/issues"
+  },
+  "keywords": [
+    "golden-scene",
+    "opengolden",
+    "golden",
+    "snapshot",
+    "testing",
+    "playwright",
+    "vitest",
+    "visual-regression"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "clean": "node -e \"import('node:fs').then(fs => { fs.rmSync('dist', { recursive: true, force: true }); fs.rmSync('dist-test', { recursive: true, force: true }); })\"",
+    "typecheck": "tsc --noEmit",
+    "build": "tsc -p tsconfig.build.json",
+    "test": "npm run build && tsc -p tsconfig.test.json && node --test dist-test/test/*.test.js"
+  },
+  "devDependencies": {
+    "@types/node": "^22.13.0",
+    "typescript": "^5.8.2"
+  }
+}

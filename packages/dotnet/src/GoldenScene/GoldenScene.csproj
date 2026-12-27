@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>12.0</LangVersion>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <EnableNETAnalyzers>true</EnableNETAnalyzers>
+
+    <PackageId>GoldenScene</PackageId>
+    <Version>0.0.1</Version>
+    <Authors>OpenGolden Contributors</Authors>
+    <Description>Cross-platform golden test scene renderer for .NET, built on the OpenGolden protocol.</Description>
+    <PackageLicenseExpression>MIT OR Apache-2.0</PackageLicenseExpression>
+    <PackageProjectUrl>https://github.com/matthew-carroll/golden_scene</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/matthew-carroll/golden_scene</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageTags>golden-scene;opengolden;golden;testing;png;snapshot</PackageTags>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="../../README.md" Pack="true" PackagePath="/" />
+    <InternalsVisibleTo Include="GoldenScene.Tests" />
+  </ItemGroup>
+
+</Project>

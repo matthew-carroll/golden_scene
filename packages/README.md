@@ -1,22 +1,22 @@
 # GoldenScene Packages
 
-Each subdirectory under `packages/` contains a pure-native ecosystem implementation split into a UI-agnostic core and thin renderer/test-runner adapters.
+Each subdirectory under `packages/` contains a pure-native ecosystem package. All seven packages currently ship minimal `0.0.1` releases to establish registry coordinates ahead of full implementation.
 
-## Tier 1 (Active Blueprints)
+## Tier 1
 
-| Ecosystem | Directory | Planned Packages | Architecture |
+| Ecosystem | Directory | Primary Package (`0.0.1`) | Registry | Architecture |
+| --- | --- | --- | --- | --- |
+| **Flutter / Dart** | [`flutter/`](flutter/README.md) | `golden_scene` | pub.dev | [Flutter Architecture](flutter/ARCHITECTURE.md) |
+| **Swift** *(iOS / macOS)* | [`swift/`](swift/README.md) | `GoldenScene` | SwiftPM | [Swift Architecture](swift/ARCHITECTURE.md) |
+| **TypeScript** *(Web)* | [`typescript/`](typescript/README.md) | `golden-scene` | npm | [TypeScript Architecture](typescript/ARCHITECTURE.md) |
+| **Kotlin** *(Android / CMP)* | [`kotlin/`](kotlin/README.md) | `org.opengolden:golden-scene` | Maven Central | [Kotlin Architecture](kotlin/ARCHITECTURE.md) |
+
+## Tier 2
+
+| Ecosystem | Directory | Primary Package (`0.0.1`) | Registry |
 | --- | --- | --- | --- |
-| **Flutter / Dart** | [`flutter/`](flutter/README.md) | `golden_scene` (pub.dev) | [Flutter Architecture](flutter/ARCHITECTURE.md) |
-| **Swift** *(iOS / macOS)* | [`swift/`](swift/README.md) | `GoldenScene`, `GoldenSceneUI`, `GoldenSceneSnapshotTesting` | [Swift Architecture](swift/ARCHITECTURE.md) |
-| **TypeScript** *(Web)* | [`typescript/`](typescript/README.md) | `@golden-scene/core`, `@golden-scene/playwright`, `@golden-scene/vitest` | [TypeScript Architecture](typescript/ARCHITECTURE.md) |
-| **Kotlin** *(Android / CMP)* | [`kotlin/`](kotlin/README.md) | `golden-scene-core`, `golden-scene-compose`, `golden-scene-paparazzi`, `golden-scene-roborazzi`, `golden-scene-skiko` | [Kotlin Architecture](kotlin/ARCHITECTURE.md) |
+| **Python** | [`python/`](python/README.md) | `golden-scene` | PyPI |
+| **.NET / C#** | [`dotnet/`](dotnet/README.md) | `GoldenScene` | NuGet |
+| **Rust** | [`rust/`](rust/README.md) | `golden-scene` | crates.io |
 
-## Tier 2 (Planned Extension Points)
-
-These ecosystems will be added directly alongside Tier 1 under `packages/<ecosystem>/` once Tier 1 APIs and conformance fixtures stabilize:
-
-- **`packages/python/`** — `golden-scene` (Pillow-based core) + `pytest-golden-scene` plugin with Playwright Python and Matplotlib helpers.
-- **`packages/dotnet/`** — `GoldenScene` (ImageSharp-based core) + `GoldenScene.Verify` extension (and optional `GoldenScene.Avalonia`).
-- **`packages/rust/`** — `golden-scene` framework-agnostic RGBA / `image::DynamicImage` scene and diff crate.
-
-See [`ARCHITECTURE.md`](../ARCHITECTURE.md) for full ecosystem strategy and package naming details.
+See [`ARCHITECTURE.md`](../ARCHITECTURE.md) for cross-platform API parity, planned adapter sub-packages, and ecosystem strategy.

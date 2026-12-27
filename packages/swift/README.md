@@ -5,11 +5,11 @@
 
   <p>
     <a href="ARCHITECTURE.md">Swift Architecture</a> ·
-    <a href="../../ARCHITECTURE.md">Core Architecture</a>
+    <a href="https://github.com/matthew-carroll/golden_scene/blob/main/ARCHITECTURE.md">Core Architecture</a>
   </p>
 </div>
 
-> **Status:** Architecture blueprint (Priority #1 in Tier 1). No SwiftPM manifests or source files have been generated yet.
+> **Status:** Early placeholder release (`0.0.1`) establishing the `GoldenScene` SwiftPM package.
 
 ## Why GoldenScene for Swift?
 

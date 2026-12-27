@@ -4,7 +4,7 @@ Swift is Priority #1 in Tier 1 because Apple platforms (SwiftUI, UIKit, AppKit) 
 
 ## Planned Package & Target Layout
 
-Because SwiftPM discovers `Package.swift` at the repository root (matching `open_golden`'s pattern), the root `Package.swift` will expose SwiftPM products backed by paths inside `packages/swift/`:
+Because SwiftPM discovers `Package.swift` at the repository root (matching `open_golden`'s pattern), the root `Package.swift` exposes SwiftPM products backed by paths inside `packages/swift/`. Releases are triggered via `swift-vX.Y.Z` tags, and CI automatically creates a companion bare `X.Y.Z` tag on the same commit for SwiftPM resolution (see [`RELEASING.md`](../../RELEASING.md)):
 
 ```text
 Package.swift                          # Repo-root SwiftPM manifest (added in Phase 1)

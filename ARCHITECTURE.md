@@ -116,15 +116,15 @@ OpenGolden ships protocol packages across seven ecosystems, and each ecosystem i
 
 GoldenScene uses a unified **GoldenScene** brand across registries while following each ecosystem's casing and scoping conventions:
 
-| Ecosystem | Registry | Packages / Modules | OpenGolden `generator.name` (`framework`) |
-| --- | --- | --- | --- |
-| **Flutter / Dart** | pub.dev | `golden_scene` | `"golden-scene-flutter"` (`"flutter"`) |
-| **Swift** | SwiftPM | `GoldenScene`, `GoldenSceneUI`, `GoldenSceneSnapshotTesting` | `"golden-scene-swift"` (`"swiftui"` / `"uikit"` / `"appkit"`) |
-| **TypeScript** | npm | `@golden-scene/core`, `@golden-scene/playwright`, `@golden-scene/vitest` | `"golden-scene-playwright"` (`"playwright"`), `"golden-scene-vitest"` (`"vitest-browser"`) |
-| **Kotlin** | Maven Central (`org.opengolden`) | `golden-scene-core`, `golden-scene-compose`, `golden-scene-paparazzi`, `golden-scene-roborazzi`, `golden-scene-skiko` | `"golden-scene-kotlin"` (`"compose-paparazzi"` / `"compose-roborazzi"` / `"compose-skiko"`) |
-| **Python** *(Tier 2)* | PyPI | `golden-scene`, `pytest-golden-scene` | `"golden-scene-python"` (`"pytest"` / `"playwright-python"` / `"matplotlib"`) |
-| **.NET** *(Tier 2)* | NuGet | `GoldenScene`, `GoldenScene.Verify`, `GoldenScene.Avalonia` *(optional)* | `"golden-scene-dotnet"` (`"verify"` / `"avalonia"`) |
-| **Rust** *(Tier 2)* | crates.io | `golden-scene` | `"golden-scene-rust"` *(caller-supplied or omitted)* |
+| Ecosystem | Registry | Primary Package (`0.0.1`) | Planned Adapter Packages | OpenGolden `generator.name` (`framework`) |
+| --- | --- | --- | --- | --- |
+| **Flutter / Dart** | pub.dev | `golden_scene` | — | `"golden-scene-flutter"` (`"flutter"`) |
+| **Swift** | SwiftPM | `GoldenScene` | `GoldenSceneUI`, `GoldenSceneSnapshotTesting` | `"golden-scene-swift"` (`"swiftui"` / `"uikit"` / `"appkit"`) |
+| **TypeScript** | npm | `golden-scene` | `@golden-scene/playwright`, `@golden-scene/vitest` | `"golden-scene-playwright"` (`"playwright"`), `"golden-scene-vitest"` (`"vitest-browser"`) |
+| **Kotlin** | Maven Central (`org.opengolden`) | `golden-scene` | `golden-scene-compose`, `golden-scene-paparazzi`, `golden-scene-roborazzi`, `golden-scene-skiko` | `"golden-scene-kotlin"` (`"compose-paparazzi"` / `"compose-roborazzi"` / `"compose-skiko"`) |
+| **Python** *(Tier 2)* | PyPI | `golden-scene` | `pytest-golden-scene` | `"golden-scene-python"` (`"pytest"` / `"playwright-python"` / `"matplotlib"`) |
+| **.NET** *(Tier 2)* | NuGet | `GoldenScene` | `GoldenScene.Verify`, `GoldenScene.Avalonia` *(optional)* | `"golden-scene-dotnet"` (`"verify"` / `"avalonia"`) |
+| **Rust** *(Tier 2)* | crates.io | `golden-scene` | — | `"golden-scene-rust"` *(caller-supplied or omitted)* |
 
 `generator.version` should always be set to the publishing package's SemVer version string.
 
@@ -133,10 +133,22 @@ GoldenScene uses a unified **GoldenScene** brand across registries while followi
 ## Repository Structure
 
 - `ARCHITECTURE.md` — This document (cross-cutting principles, ecosystem strategy, and package naming).
+- `Package.swift` — Repo-root SwiftPM manifest exposing `GoldenScene` from `packages/swift/`.
 - `conformance/` — Shared PNG fixtures and JSON expectations used to verify parity across native implementations.
-- `packages/flutter/` — Tier 1 Flutter pub package (`golden_scene`).
-- `packages/swift/` — Tier 1 SwiftPM packages.
-- `packages/typescript/` — Tier 1 npm workspace.
-- `packages/kotlin/` — Tier 1 Gradle multi-module packages.
+- `packages/flutter/` — Flutter pub package (`golden_scene`).
+- `packages/swift/` — SwiftPM package sources and tests (`GoldenScene`).
+- `packages/typescript/` — TypeScript npm package (`golden-scene`).
+- `packages/kotlin/` — Kotlin/JVM Maven Central package (`org.opengolden:golden-scene`).
+- `packages/python/` — Python PyPI package (`golden-scene`).
+- `packages/dotnet/` — .NET NuGet package (`GoldenScene`).
+- `packages/rust/` — Rust crates.io package (`golden-scene`).
 
-Tier 2 ecosystems (`packages/python/`, `packages/dotnet/`, `packages/rust/`) will slot directly into `packages/` under the same core + thin-adapter pattern when implemented.
+---
+
+## Versioning & Releases
+
+Each platform package is **versioned and released independently** using `<platform>-vX.Y.Z` tags (`flutter`, `swift`, `typescript`, `kotlin`, `python`, `dotnet`, `rust`).
+
+Because SwiftPM ignores prefixed Git tags, pushing `swift-vX.Y.Z` triggers CI to validate Swift and automatically create a companion bare `X.Y.Z` tag on the same commit strictly for SwiftPM version resolution. Bare `X.Y.Z` tags are SwiftPM-only and never represent monorepo-wide versions.
+
+See [`RELEASING.md`](RELEASING.md) for the full release workflow, manual dispatch instructions, and registry setup.

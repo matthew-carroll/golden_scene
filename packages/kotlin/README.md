@@ -5,11 +5,11 @@
 
   <p>
     <a href="ARCHITECTURE.md">Kotlin Architecture</a> ·
-    <a href="../../ARCHITECTURE.md">Core Architecture</a>
+    <a href="https://github.com/matthew-carroll/golden_scene/blob/main/ARCHITECTURE.md">Core Architecture</a>
   </p>
 </div>
 
-> **Status:** Architecture blueprint (Priority #3 in Tier 1). No Gradle build scripts or source files have been generated yet.
+> **Status:** Early placeholder release (`0.0.1`) reserving `org.opengolden:golden-scene` on Maven Central.
 
 ## Why GoldenScene for Kotlin?
 
@@ -24,15 +24,15 @@ What none of those renderers provide is a **Golden Scene** workflow: multi-state
 - **Single-file 2×2 failure scenes** with exact per-item bounds and severity-weighted diffs.
 - **OpenGolden metadata** powered by `org.opengolden:open-golden`.
 
-## Planned Maven Artifacts (`org.opengolden`)
+## Maven Artifacts (`org.opengolden`)
 
 | Artifact | Responsibility |
 | --- | --- |
-| `golden-scene-core` | Pure JVM/KMP scene engine: layouts, compositing, pixel & severity diffing, 2×2 `FailureScene`, extraction, and `open-golden` metadata I/O. |
-| `golden-scene-compose` | Compose scene DSL (`singleShot`, `gallery`, `timeline`) and the pluggable `SceneCapturer` SPI. |
-| `golden-scene-paparazzi` | Capture adapter integrating Paparazzi (JVM LayoutLib / KMP Android targets). |
-| `golden-scene-roborazzi` | Capture adapter integrating Roborazzi (interactive Robolectric & Compose Multiplatform). |
-| `golden-scene-skiko` | Capture adapter for Compose Desktop headless Skia rendering. |
+| `golden-scene` | Primary artifact (currently `0.0.1` placeholder): pure JVM/KMP scene engine, layouts, compositing, pixel & severity diffing, 2×2 `FailureScene`, extraction, and `open-golden` metadata I/O. |
+| `golden-scene-compose` *(planned)* | Compose scene DSL (`singleShot`, `gallery`, `timeline`) and the pluggable `SceneCapturer` SPI. |
+| `golden-scene-paparazzi` *(planned)* | Capture adapter integrating Paparazzi (JVM LayoutLib / KMP Android targets). |
+| `golden-scene-roborazzi` *(planned)* | Capture adapter integrating Roborazzi (interactive Robolectric & Compose Multiplatform). |
+| `golden-scene-skiko` *(planned)* | Capture adapter for Compose Desktop headless Skia rendering. |
 
 ## Conceptual API Preview
 

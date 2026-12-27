@@ -1,0 +1,530 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "flutter-v[0-9]+.[0-9]+.[0-9]+"
+      - "swift-v[0-9]+.[0-9]+.[0-9]+"
+      - "typescript-v[0-9]+.[0-9]+.[0-9]+"
+      - "kotlin-v[0-9]+.[0-9]+.[0-9]+"
+      - "python-v[0-9]+.[0-9]+.[0-9]+"
+      - "dotnet-v[0-9]+.[0-9]+.[0-9]+"
+      - "rust-v[0-9]+.[0-9]+.[0-9]+"
+  workflow_dispatch:
+    inputs:
+      package:
+        description: "Package to publish ('all' publishes every package at its own manifest version)"
+        required: true
+        type: choice
+        default: all
+        options:
+          - all
+          - flutter
+          - swift
+          - typescript
+          - kotlin
+          - python
+          - dotnet
+          - rust
+      ref:
+        description: "Optional git tag or branch to release from (defaults to current ref)"
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  resolve:
+    name: Resolve Release Target
+    runs-on: ubuntu-latest
+    outputs:
+      ref: ${{ steps.meta.outputs.ref }}
+      tag: ${{ steps.meta.outputs.tag }}
+      release_title: ${{ steps.meta.outputs.release_title }}
+      create_release: ${{ steps.meta.outputs.create_release }}
+      release_flutter: ${{ steps.meta.outputs.release_flutter }}
+      release_swift: ${{ steps.meta.outputs.release_swift }}
+      release_typescript: ${{ steps.meta.outputs.release_typescript }}
+      release_kotlin: ${{ steps.meta.outputs.release_kotlin }}
+      release_python: ${{ steps.meta.outputs.release_python }}
+      release_dotnet: ${{ steps.meta.outputs.release_dotnet }}
+      release_rust: ${{ steps.meta.outputs.release_rust }}
+      expected_version: ${{ steps.meta.outputs.expected_version }}
+    steps:
+      - name: Determine target package(s) and ref
+        id: meta
+        shell: bash
+        run: |
+          set -euo pipefail
+          emit() { echo "$1=$2" >> "$GITHUB_OUTPUT"; echo "$1=$2"; }
+
+          for p in flutter swift typescript kotlin python dotnet rust; do
+            eval "REL_${p}=false"
+          done
+
+          CREATE_RELEASE="false"
+          TAG=""
+          RELEASE_TITLE=""
+          EXPECTED_VERSION=""
+
+          if [ "${{ github.event_name }}" = "push" ]; then
+            TAG="${GITHUB_REF_NAME}"
+            REF="${TAG}"
+            CREATE_RELEASE="true"
+            if [[ "$TAG" =~ ^(flutter|swift|typescript|kotlin|python|dotnet|rust)-v((0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*))$ ]]; then
+              PKG="${BASH_REMATCH[1]}"
+              EXPECTED_VERSION="${BASH_REMATCH[2]}"
+              eval "REL_${PKG}=true"
+              RELEASE_TITLE="GoldenScene (${PKG}) v${EXPECTED_VERSION}"
+            else
+              echo "Unsupported release tag format: ${TAG}" >&2
+              exit 1
+            fi
+          else
+            REF="${{ inputs.ref }}"
+            if [ -z "$REF" ]; then
+              REF="${GITHUB_REF_NAME}"
+            fi
+            PKG="${{ inputs.package }}"
+            if [ "$PKG" = "all" ]; then
+              for p in flutter swift typescript kotlin python dotnet rust; do
+                eval "REL_${p}=true"
+              done
+            else
+              eval "REL_${PKG}=true"
+              if [[ "$REF" =~ ^${PKG}-v((0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*))$ ]]; then
+                TAG="$REF"
+                EXPECTED_VERSION="${BASH_REMATCH[1]}"
+                CREATE_RELEASE="true"
+                RELEASE_TITLE="GoldenScene (${PKG}) v${EXPECTED_VERSION}"
+              fi
+            fi
+          fi
+
+          emit ref "$REF"
+          emit tag "$TAG"
+          emit release_title "$RELEASE_TITLE"
+          emit create_release "$CREATE_RELEASE"
+          emit expected_version "$EXPECTED_VERSION"
+          for p in flutter swift typescript kotlin python dotnet rust; do
+            eval "emit release_${p} \"\${REL_${p}}\""
+          done
+
+      - name: Checkout target ref
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ steps.meta.outputs.ref }}
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Validate manifest version(s)
+        shell: bash
+        run: |
+          set -euo pipefail
+          python tools/bump_version.py --check
+          EXPECTED="${{ steps.meta.outputs.expected_version }}"
+          if [ -n "$EXPECTED" ]; then
+            for p in flutter swift typescript kotlin python dotnet rust; do
+              case "$p" in
+                flutter)    ACTIVE="${{ steps.meta.outputs.release_flutter }}" ;;
+                swift)      ACTIVE="${{ steps.meta.outputs.release_swift }}" ;;
+                typescript) ACTIVE="${{ steps.meta.outputs.release_typescript }}" ;;
+                kotlin)     ACTIVE="${{ steps.meta.outputs.release_kotlin }}" ;;
+                python)     ACTIVE="${{ steps.meta.outputs.release_python }}" ;;
+                dotnet)     ACTIVE="${{ steps.meta.outputs.release_dotnet }}" ;;
+                rust)       ACTIVE="${{ steps.meta.outputs.release_rust }}" ;;
+              esac
+              if [ "$ACTIVE" = "true" ]; then
+                python tools/bump_version.py --check --package "$p" "$EXPECTED"
+              fi
+            done
+          fi
+
+  publish-swift:
+    name: Publish Swift (SwiftPM companion tag)
+    needs: resolve
+    if: needs.resolve.outputs.release_swift == 'true'
+    runs-on: macos-latest
+    environment: release
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.resolve.outputs.ref }}
+
+      - name: Read package version
+        id: pkg
+        run: echo "version=$(python3 tools/bump_version.py --get swift)" >> "$GITHUB_OUTPUT"
+
+      - name: Run Swift tests
+        run: swift test
+
+      - name: Create companion SwiftPM SemVer tag (X.Y.Z)
+        env:
+          VERSION: ${{ steps.pkg.outputs.version }}
+          SOURCE_REF: ${{ needs.resolve.outputs.ref }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          # SwiftPM ignores prefixed tags (like swift-v0.0.1) and only resolves
+          # unprefixed SemVer tags (X.Y.Z / vX.Y.Z). Publish a bare X.Y.Z tag
+          # pointing to the same commit as swift-vX.Y.Z.
+          if git ls-remote --exit-code --tags origin "refs/tags/${VERSION}" >/dev/null 2>&1; then
+            echo "SwiftPM tag ${VERSION} already exists; skipping."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag -a "${VERSION}" -m "SwiftPM release ${VERSION} (companion tag for ${SOURCE_REF})"
+          git push origin "refs/tags/${VERSION}"
+
+  publish-flutter:
+    name: Publish Flutter (pub.dev)
+    needs: resolve
+    if: needs.resolve.outputs.release_flutter == 'true'
+    runs-on: ubuntu-latest
+    environment: release
+    permissions:
+      contents: read
+      id-token: write
+    defaults:
+      run:
+        working-directory: packages/flutter
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.resolve.outputs.ref }}
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Read package version
+        id: pkg
+        working-directory: .
+        run: echo "version=$(python3 tools/bump_version.py --get flutter)" >> "$GITHUB_OUTPUT"
+
+      - name: Verify package
+        run: |
+          flutter pub get
+          dart format --output=none --set-exit-if-changed .
+          flutter analyze --fatal-infos
+          flutter test
+
+      - name: Publish to pub.dev (OIDC)
+        env:
+          VERSION: ${{ steps.pkg.outputs.version }}
+        shell: bash
+        run: |
+          STATUS=$(curl -s -o /dev/null -w "%{http_code}" "https://pub.dev/api/packages/golden_scene/versions/${VERSION}")
+          if [ "$STATUS" = "200" ]; then
+            echo "golden_scene ${VERSION} is already published on pub.dev; skipping."
+            exit 0
+          fi
+          flutter pub publish --force
+
+  publish-python:
+    name: Publish Python (PyPI)
+    needs: resolve
+    if: needs.resolve.outputs.release_python == 'true'
+    runs-on: ubuntu-latest
+    environment: release
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.resolve.outputs.ref }}
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Build and test package
+        working-directory: packages/python
+        run: |
+          python -m pip install --upgrade pip build pytest
+          python -m pip install -e .
+          pytest
+          python -m build
+
+      - name: Publish to PyPI (OIDC)
+        uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          packages-dir: packages/python/dist
+          skip-existing: true
+
+  publish-typescript:
+    name: Publish TypeScript (npm)
+    needs: resolve
+    if: needs.resolve.outputs.release_typescript == 'true'
+    runs-on: ubuntu-latest
+    environment: release
+    permissions:
+      contents: read
+      id-token: write
+    defaults:
+      run:
+        working-directory: packages/typescript
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.resolve.outputs.ref }}
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      - name: Read package version
+        id: pkg
+        working-directory: .
+        run: echo "version=$(python3 tools/bump_version.py --get typescript)" >> "$GITHUB_OUTPUT"
+
+      - name: Ensure npm CLI supports Trusted Publishing (>= 11.5.1)
+        run: npm install -g npm@latest && npm --version
+
+      - name: Build and test package
+        shell: bash
+        run: |
+          if [ -f package-lock.json ]; then
+            npm ci
+          else
+            npm install
+          fi
+          npm run typecheck
+          npm run build
+          npm test
+
+      - name: Publish to npm (OIDC Trusted Publishing)
+        env:
+          VERSION: ${{ steps.pkg.outputs.version }}
+        shell: bash
+        run: |
+          if npm view "golden-scene@${VERSION}" version >/dev/null 2>&1; then
+            echo "golden-scene@${VERSION} is already published on npm; skipping."
+            exit 0
+          fi
+          npm publish --access public
+
+  publish-rust:
+    name: Publish Rust (crates.io)
+    needs: resolve
+    if: needs.resolve.outputs.release_rust == 'true'
+    runs-on: ubuntu-latest
+    environment: release
+    permissions:
+      contents: read
+      id-token: write
+    defaults:
+      run:
+        working-directory: packages/rust
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.resolve.outputs.ref }}
+
+      - name: Set up Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+
+      - name: Read package version
+        id: pkg
+        working-directory: .
+        run: echo "version=$(python3 tools/bump_version.py --get rust)" >> "$GITHUB_OUTPUT"
+
+      - name: Verify crate
+        run: |
+          cargo fmt --all -- --check
+          cargo clippy --all-targets --all-features -- -D warnings
+          cargo test --all-targets
+
+      - name: Check if version already exists on crates.io
+        id: check
+        env:
+          VERSION: ${{ steps.pkg.outputs.version }}
+        shell: bash
+        run: |
+          STATUS=$(curl -s -o /dev/null -w "%{http_code}" -A "golden-scene-release-ci" "https://crates.io/api/v1/crates/golden-scene/${VERSION}")
+          if [ "$STATUS" = "200" ]; then
+            echo "golden-scene ${VERSION} is already published on crates.io; skipping."
+            echo "already_published=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "already_published=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Authenticate with crates.io (OIDC Trusted Publishing)
+        if: steps.check.outputs.already_published != 'true'
+        id: crates-io-auth
+        uses: rust-lang/crates-io-auth-action@v1
+
+      - name: Publish to crates.io
+        if: steps.check.outputs.already_published != 'true'
+        env:
+          CARGO_REGISTRY_TOKEN: ${{ steps.crates-io-auth.outputs.token }}
+        run: cargo publish
+
+  publish-dotnet:
+    name: Publish .NET (NuGet)
+    needs: resolve
+    if: needs.resolve.outputs.release_dotnet == 'true'
+    runs-on: ubuntu-latest
+    environment: release
+    permissions:
+      contents: read
+      id-token: write
+    defaults:
+      run:
+        working-directory: packages/dotnet
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.resolve.outputs.ref }}
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+
+      - name: Build, test, and pack
+        run: |
+          dotnet restore
+          dotnet build --configuration Release --no-restore -warnaserror
+          dotnet test --configuration Release --no-build
+          dotnet pack src/GoldenScene/GoldenScene.csproj --configuration Release --no-build --output ./nupkg
+
+      - name: Authenticate with NuGet.org (OIDC Trusted Publishing)
+        id: nuget-login
+        uses: NuGet/login@v1
+        with:
+          user: superdeclarative
+
+      - name: Push to NuGet.org
+        env:
+          NUGET_API_KEY: ${{ steps.nuget-login.outputs.NUGET_API_KEY }}
+        run: |
+          dotnet nuget push "./nupkg/*.nupkg" \
+            --api-key "${NUGET_API_KEY}" \
+            --source "https://api.nuget.org/v3/index.json" \
+            --skip-duplicate
+
+  publish-kotlin:
+    name: Publish Kotlin (Maven Central)
+    needs: resolve
+    if: needs.resolve.outputs.release_kotlin == 'true'
+    runs-on: ubuntu-latest
+    environment: release
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: packages/kotlin
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.resolve.outputs.ref }}
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.14"
+
+      - name: Read package version
+        id: pkg
+        working-directory: .
+        run: echo "version=$(python3 tools/bump_version.py --get kotlin)" >> "$GITHUB_OUTPUT"
+
+      - name: Verify package
+        shell: bash
+        run: |
+          if [ -f ./gradlew ]; then
+            chmod +x ./gradlew
+            ./gradlew check
+          else
+            gradle check
+          fi
+
+      - name: Publish to Maven Central Portal
+        env:
+          VERSION: ${{ steps.pkg.outputs.version }}
+          ORG_GRADLE_PROJECT_mavenCentralUsername: ${{ secrets.MAVEN_CENTRAL_USERNAME }}
+          ORG_GRADLE_PROJECT_mavenCentralPassword: ${{ secrets.MAVEN_CENTRAL_PASSWORD }}
+          ORG_GRADLE_PROJECT_signingInMemoryKey: ${{ secrets.MAVEN_SIGNING_KEY }}
+          ORG_GRADLE_PROJECT_signingInMemoryKeyPassword: ${{ secrets.MAVEN_SIGNING_PASSWORD }}
+        shell: bash
+        run: |
+          STATUS=$(curl -s -o /dev/null -w "%{http_code}" "https://repo1.maven.org/maven2/org/opengolden/golden-scene/${VERSION}/golden-scene-${VERSION}.pom")
+          if [ "$STATUS" = "200" ]; then
+            echo "org.opengolden:golden-scene:${VERSION} is already published on Maven Central; skipping."
+            exit 0
+          fi
+          if [ -f ./gradlew ]; then
+            chmod +x ./gradlew
+            ./gradlew publishToMavenCentral --no-configuration-cache --info
+          else
+            gradle publishToMavenCentral --no-configuration-cache --info
+          fi
+
+  github-release:
+    name: Create GitHub Release
+    if: >-
+      always() &&
+      needs.resolve.result == 'success' &&
+      needs.resolve.outputs.create_release == 'true' &&
+      !contains(needs.*.result, 'failure') &&
+      !contains(needs.*.result, 'cancelled')
+    needs:
+      - resolve
+      - publish-swift
+      - publish-flutter
+      - publish-python
+      - publish-typescript
+      - publish-rust
+      - publish-dotnet
+      - publish-kotlin
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.resolve.outputs.tag }}
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.resolve.outputs.tag }}
+          TITLE: ${{ needs.resolve.outputs.release_title }}
+        shell: bash
+        run: |
+          if gh release view "${TAG}" >/dev/null 2>&1; then
+            echo "GitHub Release ${TAG} already exists; skipping."
+            exit 0
+          fi
+          gh release create "${TAG}" \
+            --title "${TITLE}" \
+            --generate-notes
