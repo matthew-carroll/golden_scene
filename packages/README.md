@@ -6,6 +6,7 @@ Each subdirectory under `packages/` contains a pure-native ecosystem implementat
 
 | Ecosystem | Directory | Planned Packages | Architecture |
 | --- | --- | --- | --- |
+| **Flutter / Dart** | [`flutter/`](flutter/README.md) | `golden_scene` (pub.dev) | [Flutter Architecture](flutter/ARCHITECTURE.md) |
 | **Swift** *(iOS / macOS)* | [`swift/`](swift/README.md) | `GoldenScene`, `GoldenSceneUI`, `GoldenSceneSnapshotTesting` | [Swift Architecture](swift/ARCHITECTURE.md) |
 | **TypeScript** *(Web)* | [`typescript/`](typescript/README.md) | `@golden-scene/core`, `@golden-scene/playwright`, `@golden-scene/vitest` | [TypeScript Architecture](typescript/ARCHITECTURE.md) |
 | **Kotlin** *(Android / CMP)* | [`kotlin/`](kotlin/README.md) | `golden-scene-core`, `golden-scene-compose`, `golden-scene-paparazzi`, `golden-scene-roborazzi`, `golden-scene-skiko` | [Kotlin Architecture](kotlin/ARCHITECTURE.md) |

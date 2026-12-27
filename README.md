@@ -29,7 +29,7 @@ Every platform already has screenshot test tools, and almost all of them share t
 - **Multiple goldens in one PNG.** Pack related states, themes, locales, or interaction steps into a single golden scene, while still diffing every screenshot independently by its exact bounds.
 - **Single-file failure scenes.** When a test fails, GoldenScene renders one diagnostic PNG with the expected golden, the new candidate, an absolute pixel diff, and a severity-weighted diff side by side.
 - **Matching APIs across platforms.** Whenever possible, every platform package shares the same concepts, names, and workflows so teams don't relearn golden testing for each stack.
-- **Plugs into your renderer.** GoldenScene works with the rendering tools each ecosystem already trusts (SwiftUI/UIKit/AppKit, Playwright, Vitest Browser Mode, Paparazzi, Roborazzi, Compose Desktop) instead of inventing a new one.
+- **Plugs into your renderer.** GoldenScene works with the rendering tools each ecosystem already trusts (Flutter widget tests, SwiftUI/UIKit/AppKit, Playwright, Vitest Browser Mode, Paparazzi, Roborazzi, Compose Desktop) instead of inventing a new one.
 - **No extra config files.** Scene bounds, host OS, simulated platform, and failure details live directly inside the PNG using OpenGolden metadata.
 
 ## How Scenes Work
@@ -43,10 +43,11 @@ Every GoldenScene package builds around the same four scene types:
 
 ## Ecosystems
 
-Each ecosystem is built as pure-native packages (no shared native binaries or FFI to ship), starting with the platforms where teams feel golden-test pain daily:
+Each ecosystem is built as pure-native packages (no shared native binaries or FFI to ship), starting with the UI platforms where teams feel golden-test pain daily:
 
 | Ecosystem | Packages | Works With | Status | Guide |
 | --- | --- | --- | --- | --- |
+| **Flutter / Dart** | `golden_scene` | Flutter widget tests | Blueprint | [Flutter](packages/flutter/README.md) |
 | **Swift** *(iOS / macOS)* | `GoldenScene`, `GoldenSceneUI`, `GoldenSceneSnapshotTesting` | SwiftUI, UIKit, AppKit, `#Preview` | Blueprint | [Swift](packages/swift/README.md) |
 | **TypeScript** *(Web)* | `@golden-scene/core`, `@golden-scene/playwright`, `@golden-scene/vitest` | Playwright, Vitest Browser Mode (any web framework) | Blueprint | [TypeScript](packages/typescript/README.md) |
 | **Kotlin** *(Android / CMP)* | `golden-scene-core`, `golden-scene-compose`, adapters | Paparazzi, Roborazzi, Compose Desktop (Skiko) | Blueprint | [Kotlin](packages/kotlin/README.md) |

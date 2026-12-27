@@ -8,21 +8,21 @@ GoldenScene is a cross-platform family of golden screenshot libraries built on t
 
 Whenever possible, **all platform APIs are expected to match**.
 
-An engineer moving between Swift, TypeScript, Kotlin, or other supported platforms should encounter the same mental model, vocabulary, and behavior everywhere:
+An engineer moving between Flutter, Swift, TypeScript, Kotlin, or other supported platforms should encounter the same mental model, vocabulary, and behavior everywhere:
 
 - **Same scene types:** `SingleShot`, `Gallery`, `Timeline`, and `FailureScene`.
 - **Same standard layouts:** `Row`, `Column`, `Grid`, `Magazine`, and `Timeline`.
 - **Same comparison outcomes:** `pass`, `pixelMismatch`, `wrongSize`, `missingGolden`, and `missingCandidate`—always matching items by `id` and cropping strictly inside each item's OpenGolden `bounds` (never comparing borders, labels, or scene chrome).
 - **Same 2×2 `FailureScene` layout:** Top-left **Golden**, top-right **Candidate**, bottom-left **Absolute Diff**, bottom-right **Relative Severity Diff**—written as a single PNG with `sceneType: "failure"` OpenGolden metadata.
 - **Same extraction workflow:** Extracting individual PNGs from any scene using embedded OpenGolden `bounds`.
-- **Idiomatic where platforms genuinely differ:** Language casing, async models, builder/DSL syntax, and test-runner hooks (Swift Testing `@Test`, Playwright `expect`, JUnit rules) follow each platform's conventions, while keeping names, concepts, and capabilities aligned.
+- **Idiomatic where platforms genuinely differ:** Language casing, async models, builder/DSL syntax, and test-runner hooks (`testWidgets`, Swift Testing `@Test`, Playwright `expect`, JUnit rules) follow each platform's conventions, while keeping names, concepts, and capabilities aligned.
 
 ### 2. Pure Native Per Ecosystem
 
 Each ecosystem implements its own scene engine natively using idiomatic platform libraries, mirroring how `open_golden` ships zero-FFI native packages across languages:
 
-- **No native-binary distribution friction.** Consumers install standard SwiftPM, npm, or Maven packages without platform-specific prebuilt binaries, C ABI headers, WASM initialization quirks, or cross-compilation pipelines.
-- **Idiomatic graphics & image stacks.** Each language uses the imaging primitives its ecosystem already relies on (CoreGraphics on Apple platforms, pure-JS/TS PNG buffers in Node/browsers, BufferedImage/Skia on JVM/Kotlin, Pillow in Python, ImageSharp in .NET, `image` in Rust).
+- **No native-binary distribution friction.** Consumers install standard pub, SwiftPM, npm, or Maven packages without platform-specific prebuilt binaries, C ABI headers, WASM initialization quirks, or cross-compilation pipelines.
+- **Idiomatic graphics & image stacks.** Each language uses the imaging primitives its ecosystem already relies on (`dart:ui` / `image` in Dart/Flutter, CoreGraphics on Apple platforms, pure-JS/TS PNG buffers in Node/browsers, BufferedImage/Skia on JVM/Kotlin, Pillow in Python, ImageSharp in .NET, `image` in Rust).
 - **Verified parity via shared fixtures.** Implementations validate consistent bounds cropping, comparison counts, extraction, and OpenGolden metadata against the shared fixtures in [`conformance/`](conformance/README.md).
 
 ### 3. Clean Core vs. Adapter Split
@@ -32,8 +32,8 @@ Every ecosystem separates **UI-agnostic scene mechanics** from **renderer and te
 ```mermaid
 flowchart TB
     subgraph Adapters["Ecosystem Adapters (Capture + Test Runner)"]
-        A1["Renderer / Capture Adapter<br/>(SwiftUI/UIKit, Playwright, Paparazzi/Roborazzi/Skiko)"]
-        A2["Test Runner Integration<br/>(Swift Testing/XCTest, Playwright/Vitest, JUnit)"]
+        A1["Renderer / Capture Adapter<br/>(Flutter RepaintBoundary, SwiftUI/UIKit, Playwright, Paparazzi/Roborazzi/Skiko)"]
+        A2["Test Runner Integration<br/>(flutter_test, Swift Testing/XCTest, Playwright/Vitest, JUnit)"]
     end
 
     subgraph Core["GoldenScene Core (UI-Agnostic, Pure Native)"]
@@ -58,7 +58,7 @@ flowchart TB
 ```
 
 #### Core Responsibilities
-The core package in every language has **zero dependency on any UI framework or test runner**:
+The core layer in every language has **zero dependency on any UI framework or test runner**:
 
 1. **Image abstraction:** Accept captured screenshots as raw RGBA pixel buffers or PNG bytes, each paired with an item `id`, optional display label, and per-item `Environment` metadata.
 2. **Scene layout & compositing:** Arrange items using standard layouts (`SingleShot`, `Row`, `Column`, `Grid`, `Magazine`, `Timeline`), apply `GoldenSceneTheme` styling, and record exact integer pixel `bounds` (`x`, `y`, `width`, `height`) enclosing only the captured screenshot pixels.
@@ -68,11 +68,11 @@ The core package in every language has **zero dependency on any UI framework or 
 6. **Scene extraction & reporting:** Extract individual PNGs from any OpenGolden scene using embedded `bounds`, and format concise terminal reports (`GoldenSceneReport`).
 
 #### Adapter Responsibilities
-Adapters are intentionally thin and live in separate modules/targets so projects only pull in what they use:
+Adapters are intentionally thin and separated cleanly from core logic so projects only pull in what they use:
 
-1. **Capture:** Invoke an existing renderer (SwiftUI `ImageRenderer`, Playwright `locator.screenshot()`, Paparazzi, Roborazzi, Compose Desktop Skia) to obtain pixel buffers or PNG bytes.
+1. **Capture:** Invoke an existing renderer (Flutter `RepaintBoundary`, SwiftUI `ImageRenderer`, Playwright `locator.screenshot()`, Paparazzi, Roborazzi, Compose Desktop Skia) to obtain pixel buffers or PNG bytes.
 2. **Environment introspection:** Populate OpenGolden `Environment` fields automatically (`hostOs`, `simulatedPlatform`, `devicePixelRatio`, `colorScheme`, `locale`, browser/engine metadata, font scale / Dynamic Type).
-3. **Test runner ergonomics:** Provide idiomatic assertions, golden file path conventions, update-goldens flags (e.g., `UPDATE_GOLDENS=1`, `--update-snapshots`), and failure artifact output paths.
+3. **Test runner ergonomics:** Provide idiomatic assertions, golden file path conventions, update-goldens flags (`--update-goldens`, `UPDATE_GOLDENS=1`, `--update-snapshots`), and failure artifact output paths.
 
 ### 4. Strict Boundary With OpenGolden
 
@@ -96,15 +96,16 @@ OpenGolden ships protocol packages across seven ecosystems, and each ecosystem i
 
 | Priority | Ecosystem | Recommended Shape | Rationale |
 | --- | --- | --- | --- |
-| **Tier 1 (#1)** | **Swift** *(iOS / macOS)* | Full native toolkit (`GoldenScene` + `GoldenSceneUI` + optional `swift-snapshot-testing` bridge) | Consolidated UI frameworks (SwiftUI/UIKit/AppKit), native CoreGraphics capture, and severe 1-PNG-per-variant explosion today. |
-| **Tier 1 (#2)** | **TypeScript** *(Web)* | Runner-level packages (`@golden-scene/core`, `@golden-scene/playwright`, `@golden-scene/vitest`) | Web UI frameworks are fragmented, but capture has converged on Playwright and Vitest Browser Mode. One layer serves React, Vue, Svelte, Angular, etc. |
-| **Tier 1 (#3)** | **Kotlin** *(Android / CMP)* | Scene layer with pluggable adapters (`golden-scene-core`, `golden-scene-compose`, Paparazzi / Roborazzi / Skiko) | Avoid building a 4th Android renderer (LayoutLib/Robolectric maintenance across AGP versions is brutal); add scenes, per-item diffs, and failure scenes on top. |
-| **Tier 2 (#4)** | **Python** | Lightweight `pytest` plugin (`golden-scene` + `pytest-golden-scene`) | No single raster UI toolkit, but a real gap exists for Pillow images, Matplotlib figures, and Playwright Python (which lacks built-in `to_have_screenshot()`). |
-| **Tier 2 (#5)** | **C# / .NET** | `GoldenScene.Verify` extension (optional `GoldenScene.Avalonia`) | .NET UI splits across 5 incompatible rendering models (Avalonia, Blazor, MAUI, WPF, WinUI 3), while `Verify` is the shared snapshot backbone. |
-| **Tier 2 (#6)** | **Rust** | Framework-agnostic RGBA / `DynamicImage` scene crate (`golden-scene`) | Rust GUI is pre-1.0 and fragmented (`egui`, `iced`, `Masonry`, `Slint`, `GPUI`, `Dioxus`). Stay at the pixel-buffer level until standards solidify. |
+| **Tier 1** | **Flutter / Dart** | Full native package (`golden_scene` on pub.dev) | Single UI framework with built-in headless widget-test renderer, `RepaintBoundary` pixel extraction, and native 2D canvas. |
+| **Tier 1** | **Swift** *(iOS / macOS)* | Full native toolkit (`GoldenScene` + `GoldenSceneUI` + optional `swift-snapshot-testing` bridge) | Consolidated UI frameworks (SwiftUI/UIKit/AppKit), native CoreGraphics capture, and severe 1-PNG-per-variant explosion today. |
+| **Tier 1** | **TypeScript** *(Web)* | Runner-level packages (`@golden-scene/core`, `@golden-scene/playwright`, `@golden-scene/vitest`) | Web UI frameworks are fragmented, but capture has converged on Playwright and Vitest Browser Mode. One layer serves React, Vue, Svelte, Angular, etc. |
+| **Tier 1** | **Kotlin** *(Android / CMP)* | Scene layer with pluggable adapters (`golden-scene-core`, `golden-scene-compose`, Paparazzi / Roborazzi / Skiko) | Avoid building a 4th Android renderer (LayoutLib/Robolectric maintenance across AGP versions is brutal); add scenes, per-item diffs, and failure scenes on top. |
+| **Tier 2** | **Python** | Lightweight `pytest` plugin (`golden-scene` + `pytest-golden-scene`) | No single raster UI toolkit, but a real gap exists for Pillow images, Matplotlib figures, and Playwright Python (which lacks built-in `to_have_screenshot()`). |
+| **Tier 2** | **C# / .NET** | `GoldenScene.Verify` extension (optional `GoldenScene.Avalonia`) | .NET UI splits across 5 incompatible rendering models (Avalonia, Blazor, MAUI, WPF, WinUI 3), while `Verify` is the shared snapshot backbone. |
+| **Tier 2** | **Rust** | Framework-agnostic RGBA / `DynamicImage` scene crate (`golden-scene`) | Rust GUI is pre-1.0 and fragmented (`egui`, `iced`, `Masonry`, `Slint`, `GPUI`, `Dioxus`). Stay at the pixel-buffer level until standards solidify. |
 
 ### Key Non-Goals
-- **No custom browser or Android layout engines.** Reuse Playwright, Vitest Browser Mode, Paparazzi, Roborazzi, Skiko, and Apple native renderers.
+- **No custom browser or Android layout engines.** Reuse Flutter's widget test renderer, Apple native renderers, Playwright, Vitest Browser Mode, Paparazzi, Roborazzi, and Skiko.
 - **No React-only or Vue-only web packages.** Target Playwright and Vitest Browser Mode so every web framework works out of the box.
 - **No monolithic .NET UI abstraction.** Extend `Verify` rather than maintaining five incompatible pixel extractors.
 - **No pre-1.0 Rust GUI lock-in.**
@@ -117,6 +118,7 @@ GoldenScene uses a unified **GoldenScene** brand across registries while followi
 
 | Ecosystem | Registry | Packages / Modules | OpenGolden `generator.name` (`framework`) |
 | --- | --- | --- | --- |
+| **Flutter / Dart** | pub.dev | `golden_scene` | `"golden-scene-flutter"` (`"flutter"`) |
 | **Swift** | SwiftPM | `GoldenScene`, `GoldenSceneUI`, `GoldenSceneSnapshotTesting` | `"golden-scene-swift"` (`"swiftui"` / `"uikit"` / `"appkit"`) |
 | **TypeScript** | npm | `@golden-scene/core`, `@golden-scene/playwright`, `@golden-scene/vitest` | `"golden-scene-playwright"` (`"playwright"`), `"golden-scene-vitest"` (`"vitest-browser"`) |
 | **Kotlin** | Maven Central (`org.opengolden`) | `golden-scene-core`, `golden-scene-compose`, `golden-scene-paparazzi`, `golden-scene-roborazzi`, `golden-scene-skiko` | `"golden-scene-kotlin"` (`"compose-paparazzi"` / `"compose-roborazzi"` / `"compose-skiko"`) |
@@ -132,6 +134,7 @@ GoldenScene uses a unified **GoldenScene** brand across registries while followi
 
 - `ARCHITECTURE.md` — This document (cross-cutting principles, ecosystem strategy, and package naming).
 - `conformance/` — Shared PNG fixtures and JSON expectations used to verify parity across native implementations.
+- `packages/flutter/` — Tier 1 Flutter pub package (`golden_scene`).
 - `packages/swift/` — Tier 1 SwiftPM packages.
 - `packages/typescript/` — Tier 1 npm workspace.
 - `packages/kotlin/` — Tier 1 Gradle multi-module packages.

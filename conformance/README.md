@@ -1,6 +1,6 @@
 # Conformance Fixtures
 
-This directory will house shared binary PNG fixtures and JSON expectations used to verify behavioral parity across every native GoldenScene core implementation (Swift, TypeScript, Kotlin, and future Tier 2 packages).
+This directory will house shared binary PNG fixtures and JSON expectations used to verify behavioral parity across every native GoldenScene core implementation (Flutter/Dart, Swift, TypeScript, Kotlin, and future Tier 2 packages).
 
 ## What Fixtures Verify
 
