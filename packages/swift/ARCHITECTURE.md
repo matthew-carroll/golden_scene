@@ -1,6 +1,6 @@
 # Swift Architecture Blueprint (`packages/swift`)
 
-Swift is Priority #1 in Tier 1 because Apple platforms (SwiftUI, UIKit, AppKit) are the closest 1:1 architectural match to Flutter: consolidated UI frameworks, first-party graphics/image primitives, and acute single-PNG explosion across traits.
+Swift is Priority #1 in Tier 1 because Apple platforms (SwiftUI, UIKit, AppKit) have consolidated UI frameworks, first-party graphics/image primitives, and acute single-PNG explosion across traits.
 
 ## Planned Package & Target Layout
 
@@ -55,5 +55,5 @@ Automatically populated by `GoldenSceneUI`:
 ## Open Design Questions
 
 1. **Linux Swift support for `GoldenScene` core:** Should `GoldenScene` core abstract its pixel buffer/PNG codec so pure-data conformance tests can also run on Linux (without CoreGraphics), or target Apple platforms (`macOS 14+`, `iOS 17+`) exclusively in v0.1?
-2. **Exact trait preset API:** How closely should device presets mirror `flutter_test_goldens` (`FakeScreen` / device frames) vs. native Apple trait collections?
+2. **Exact trait preset API:** How should device/screen frame presets balance cross-platform GoldenScene ergonomics with native Apple trait collections?
 3. **Default golden directory resolution:** Colocated `__Goldens__/` sibling folder next to the test file (Swift convention) vs. configurable package-relative root.

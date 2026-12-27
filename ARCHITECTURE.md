@@ -1,6 +1,6 @@
 # GoldenScene Architecture
 
-GoldenScene is a cross-platform family of golden screenshot libraries built on the [OpenGolden](https://opengolden.org) protocol and modeled on the scene workflow pioneered by [`flutter_test_goldens`](https://github.com/Flutter-Bounty-Hunters/flutter_test_goldens).
+GoldenScene is a cross-platform family of golden screenshot libraries built on the [OpenGolden](https://opengolden.org) protocol.
 
 ## Architectural Principles
 
@@ -8,7 +8,7 @@ GoldenScene is a cross-platform family of golden screenshot libraries built on t
 
 Whenever possible, **all platform APIs are expected to match**.
 
-An engineer moving between Swift, TypeScript, Kotlin, or Flutter should encounter the same mental model, vocabulary, and behavior everywhere:
+An engineer moving between Swift, TypeScript, Kotlin, or other supported platforms should encounter the same mental model, vocabulary, and behavior everywhere:
 
 - **Same scene types:** `SingleShot`, `Gallery`, `Timeline`, and `FailureScene`.
 - **Same standard layouts:** `Row`, `Column`, `Grid`, `Magazine`, and `Timeline`.
@@ -92,12 +92,11 @@ Adapters are intentionally thin and live in separate modules/targets so projects
 
 ## Ecosystem Strategy
 
-OpenGolden ships protocol packages across seven ecosystems, but GoldenScene does **not** build a 1:1 `flutter_test_goldens` clone in every language. Each ecosystem gets the package shape that fits its UI and renderer landscape:
+OpenGolden ships protocol packages across seven ecosystems, and each ecosystem in GoldenScene gets the package shape that best fits its UI and renderer landscape rather than forcing a single mold everywhere:
 
 | Priority | Ecosystem | Recommended Shape | Rationale |
 | --- | --- | --- | --- |
-| **Reference** | **Dart / Flutter** | Existing [`flutter_test_goldens`](https://github.com/Flutter-Bounty-Hunters/flutter_test_goldens) | Reference implementation establishing scene layouts, failure composites, and API idioms. |
-| **Tier 1 (#1)** | **Swift** *(iOS / macOS)* | Full native toolkit (`GoldenScene` + `GoldenSceneUI` + optional `swift-snapshot-testing` bridge) | Closest 1:1 fit to Flutter: consolidated UI (SwiftUI/UIKit/AppKit), native CoreGraphics capture, severe 1-PNG-per-variant explosion today. |
+| **Tier 1 (#1)** | **Swift** *(iOS / macOS)* | Full native toolkit (`GoldenScene` + `GoldenSceneUI` + optional `swift-snapshot-testing` bridge) | Consolidated UI frameworks (SwiftUI/UIKit/AppKit), native CoreGraphics capture, and severe 1-PNG-per-variant explosion today. |
 | **Tier 1 (#2)** | **TypeScript** *(Web)* | Runner-level packages (`@golden-scene/core`, `@golden-scene/playwright`, `@golden-scene/vitest`) | Web UI frameworks are fragmented, but capture has converged on Playwright and Vitest Browser Mode. One layer serves React, Vue, Svelte, Angular, etc. |
 | **Tier 1 (#3)** | **Kotlin** *(Android / CMP)* | Scene layer with pluggable adapters (`golden-scene-core`, `golden-scene-compose`, Paparazzi / Roborazzi / Skiko) | Avoid building a 4th Android renderer (LayoutLib/Robolectric maintenance across AGP versions is brutal); add scenes, per-item diffs, and failure scenes on top. |
 | **Tier 2 (#4)** | **Python** | Lightweight `pytest` plugin (`golden-scene` + `pytest-golden-scene`) | No single raster UI toolkit, but a real gap exists for Pillow images, Matplotlib figures, and Playwright Python (which lacks built-in `to_have_screenshot()`). |

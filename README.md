@@ -24,7 +24,7 @@ Every platform already has screenshot test tools, and almost all of them share t
 - Bare-bones failure output (scattered `-expected`, `-actual`, and `-diff` files) that leaves developers hunting for tiny pixel changes across dozens of images.
 - No record inside the PNG of which OS, browser, or simulated platform actually painted the screenshot.
 
-**GoldenScene** solves this on top of the [OpenGolden](https://opengolden.org) protocol, bringing the workflow pioneered by [`flutter_test_goldens`](https://github.com/Flutter-Bounty-Hunters/flutter_test_goldens) to other platforms:
+**GoldenScene** solves this on top of the [OpenGolden](https://opengolden.org) protocol:
 
 - **Multiple goldens in one PNG.** Pack related states, themes, locales, or interaction steps into a single golden scene, while still diffing every screenshot independently by its exact bounds.
 - **Single-file failure scenes.** When a test fails, GoldenScene renders one diagnostic PNG with the expected golden, the new candidate, an absolute pixel diff, and a severity-weighted diff side by side.
@@ -43,14 +43,13 @@ Every GoldenScene package builds around the same four scene types:
 
 ## Ecosystems
 
-Each ecosystem is built as pure-native packages (no shared native binaries or FFI to ship), starting with the platforms where teams feel golden-test pain daily alongside Flutter:
+Each ecosystem is built as pure-native packages (no shared native binaries or FFI to ship), starting with the platforms where teams feel golden-test pain daily:
 
 | Ecosystem | Packages | Works With | Status | Guide |
 | --- | --- | --- | --- | --- |
 | **Swift** *(iOS / macOS)* | `GoldenScene`, `GoldenSceneUI`, `GoldenSceneSnapshotTesting` | SwiftUI, UIKit, AppKit, `#Preview` | Blueprint | [Swift](packages/swift/README.md) |
 | **TypeScript** *(Web)* | `@golden-scene/core`, `@golden-scene/playwright`, `@golden-scene/vitest` | Playwright, Vitest Browser Mode (any web framework) | Blueprint | [TypeScript](packages/typescript/README.md) |
 | **Kotlin** *(Android / CMP)* | `golden-scene-core`, `golden-scene-compose`, adapters | Paparazzi, Roborazzi, Compose Desktop (Skiko) | Blueprint | [Kotlin](packages/kotlin/README.md) |
-| **Dart / Flutter** | `flutter_test_goldens` | Flutter widget tests | Existing reference | [flutter_test_goldens](https://github.com/Flutter-Bounty-Hunters/flutter_test_goldens) |
 | **Python, .NET, Rust** | `pytest-golden-scene`, `GoldenScene.Verify`, `golden-scene` | Pillow/Playwright/Matplotlib, Verify/Avalonia, raw RGBA | Planned | [Architecture](ARCHITECTURE.md) |
 
 ## Further Reading

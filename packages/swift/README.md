@@ -15,7 +15,7 @@
 
 Apple UI teams testing light mode, dark mode, Dynamic Type sizes, right-to-left layouts, and multiple device widths end up with an explosion of individual snapshot PNGs. Hand-rolled `VStack`/`HStack` contact sheets reduce file count, but you lose independent per-variant diffing and structured environment metadata.
 
-**GoldenScene for Swift** brings a direct, native Swift equivalent of `flutter_test_goldens` powered by [OpenGolden](https://opengolden.org):
+**GoldenScene for Swift** brings multi-screenshot golden scenes and structured failure triage to Apple platforms, powered by [OpenGolden](https://opengolden.org):
 
 - **Multiple variants in one PNG** using `SingleShot`, `Gallery`, and state `Timeline` builders.
 - **Native capture** across SwiftUI (`ImageRenderer` / hosting views), UIKit (`UIGraphicsImageRenderer`), and AppKit (`NSBitmapImageRep`).

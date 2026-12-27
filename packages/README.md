@@ -19,7 +19,3 @@ These ecosystems will be added directly alongside Tier 1 under `packages/<ecosys
 - **`packages/rust/`** — `golden-scene` framework-agnostic RGBA / `image::DynamicImage` scene and diff crate.
 
 See [`ARCHITECTURE.md`](../ARCHITECTURE.md) for full ecosystem strategy and package naming details.
-
-## Reference Implementation
-
-- **Dart / Flutter:** [`flutter_test_goldens`](https://github.com/Flutter-Bounty-Hunters/flutter_test_goldens) lives in its own repository and serves as the reference implementation for GoldenScene layouts, diffing, failure scenes, and OpenGolden metadata.
