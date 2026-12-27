@@ -4,8 +4,24 @@
   <p>Cross-platform golden test scene renderer</p>
 
   <p>
+    <a href="https://github.com/matthew-carroll/golden_scene/actions/workflows/ci.yml"><img src="https://github.com/matthew-carroll/golden_scene/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
+    <a href="LICENSE-MIT"><img src="https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue" alt="License: MIT OR Apache-2.0"></a>
+  </p>
+
+  <p>
+    <a href="https://pub.dev/packages/golden_scene"><img src="https://img.shields.io/pub/v/golden_scene?label=pub.dev" alt="pub.dev"></a>
+    <a href="https://www.npmjs.com/package/golden-scene"><img src="https://img.shields.io/npm/v/golden-scene?label=npm" alt="npm"></a>
+    <a href="https://pypi.org/project/golden-scene/"><img src="https://img.shields.io/pypi/v/golden-scene?label=PyPI" alt="PyPI"></a>
+    <a href="https://crates.io/crates/golden-scene"><img src="https://img.shields.io/crates/v/golden-scene?label=crates.io" alt="crates.io"></a>
+    <a href="https://github.com/matthew-carroll/golden_scene/releases"><img src="https://img.shields.io/github/v/tag/matthew-carroll/golden_scene?filter=%21*-v*&amp;sort=semver&amp;label=SwiftPM" alt="SwiftPM"></a>
+    <a href="https://central.sonatype.com/artifact/org.opengolden/golden-scene"><img src="https://img.shields.io/maven-central/v/org.opengolden/golden-scene?label=Maven%20Central" alt="Maven Central"></a>
+    <a href="https://www.nuget.org/packages/GoldenScene"><img src="https://img.shields.io/nuget/v/GoldenScene?label=NuGet" alt="NuGet"></a>
+  </p>
+
+  <p>
     <a href="ARCHITECTURE.md">Architecture</a> ·
-    <a href="packages/README.md">Packages</a>
+    <a href="packages/README.md">Packages</a> ·
+    <a href="https://github.com/matthew-carroll/golden_scene/releases">Releases</a>
   </p>
 </div>
 
