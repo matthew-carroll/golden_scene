@@ -1,0 +1,16 @@
+[submodule "examples/swiftui-app-templates"]
+	path = examples/swiftui-app-templates
+	url = https://github.com/bryllim/swiftui-app-templates.git
+	shallow = true
+[submodule "examples/kaset"]
+	path = examples/kaset
+	url = https://github.com/sozercan/kaset.git
+	shallow = true
+[submodule "examples/refra"]
+	path = examples/refra
+	url = https://github.com/IacobIonut01/ReFra.git
+	shallow = true
+[submodule "examples/wonderous"]
+	path = examples/wonderous
+	url = https://github.com/gskinnerTeam/flutter-wonderous-app.git
+	shallow = true
